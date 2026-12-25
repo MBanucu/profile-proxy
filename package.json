@@ -1,0 +1,6 @@
+{
+  "name": "profile-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Pages Function proxy for is-a.dev"
+}
