@@ -10,6 +10,10 @@ export async function onRequest(context) {
   // header so the Worker fetch uses the origin hostname.
   const headers = new Headers(request.headers);
   headers.delete('host');
+  // Replace any client-supplied x-forwarded-for with Cloudflare's connecting
+  // IP so the origin hashes per real visitor instead of collapsing to 127.0.0.1.
+  const cfIp = request.headers.get('cf-connecting-ip');
+  if (cfIp) headers.set('x-forwarded-for', cfIp);
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
   const forwarded = new Request(target, {
     method: request.method,
