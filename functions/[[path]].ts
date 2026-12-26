@@ -6,9 +6,19 @@ export async function onRequest(context) {
     url.pathname +
     url.search;
 
-  const forwarded = new Request(target, request);
+  // Forward the request to the Tailscale origin, but drop the public Host
+  // header so the Worker fetch uses the origin hostname.
+  const headers = new Headers(request.headers);
+  headers.delete('host');
+  const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
+  const forwarded = new Request(target, {
+    method: request.method,
+    headers,
+    body: hasBody ? request.body : undefined,
+    redirect: 'manual'
+  });
 
-  const response = await fetch(forwarded, { redirect: 'manual' });
+  const response = await fetch(forwarded);
 
   if ([301, 302, 303, 307, 308].includes(response.status)) {
     const location = response.headers.get('Location');
